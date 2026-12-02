@@ -1,0 +1,117 @@
+{
+  "port": 4317,
+  "apiKey": "",
+  "sources": {
+    "linkedinJobs": true,
+    "jsearch": true,
+    "glassdoor": true,
+    "linkedinPosts": true,
+    "bayt": true,
+    "theJobsApi": true,
+    "bestLinkedin": true,
+    "naukrigulf": true,
+    "linkedinSearch": true,
+    "workable": true
+  },
+  "search": {
+    "titles": [
+      "Product Manager",
+      "Product Owner",
+      "Business Analyst",
+      "Associate Product Manager"
+    ],
+    "jsearchGroups": [
+      [
+        "Product Manager"
+      ],
+      [
+        "Product Owner"
+      ],
+      [
+        "Business Analyst"
+      ],
+      [
+        "Associate Product Manager"
+      ]
+    ],
+    "locations": [
+      {
+        "name": "Egypt",
+        "country": "eg"
+      },
+      {
+        "name": "Saudi Arabia",
+        "country": "sa"
+      },
+      {
+        "name": "Netherlands",
+        "country": "nl"
+      },
+      {
+        "name": "Qatar",
+        "country": "qa"
+      },
+      {
+        "name": "Canada",
+        "country": "ca"
+      },
+      {
+        "name": "Oman",
+        "country": "om"
+      }
+    ],
+    "includeRemote": true,
+    "baytKeywords": [
+      "product manager",
+      "product owner",
+      "head of product",
+      "business analyst"
+    ]
+  },
+  "exclude": {
+    "countries": []
+  },
+  "limits": {
+    "linkedinMaxJobs": 30,
+    "linkedinRemoteMaxJobs": 10,
+    "jsearchPages": 1,
+    "glassdoorDetailsPerPull": 8,
+    "firstPullDays": 7,
+    "baytRequestsPerPull": 2,
+    "theJobsApiLimit": 100,
+    "bestLinkedinPages": 1,
+    "naukrigulfPages": 1,
+    "workableRequestsPerPull": 1,
+    "linkedinSearchPages": 1,
+    "linkedinSearchMaxResults": 5,
+    "linkedinSearchDateRestrict": "m1"
+  },
+  "postsWatchlist": [],
+  "postsKeywords": [
+    "hiring",
+    "we are hiring",
+    "vacancy",
+    "job opening",
+    "open position",
+    "send your cv",
+    "send your resume",
+    "apply now",
+    "نبحث",
+    "مطلوب",
+    "وظيفة",
+    "وظائف",
+    "فرصة عمل",
+    "فرص عمل",
+    "ارسال السيرة",
+    "إرسال السيرة",
+    "product manager",
+    "Lead product owner",
+    "Associate Product Manager"
+  ],
+  "linkedinSearchQueries": [
+    "product manager hiring OR vacancy",
+    "product owner hiring OR vacancy",
+    "business analyst hiring OR vacancy"
+  ],
+  "workableCompanies": []
+}

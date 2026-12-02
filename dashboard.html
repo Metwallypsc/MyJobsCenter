@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>لوحة المتابعة — مركز الوظائف</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6feb'/%3E%3Cpath d='M9 12h14v11H9zM13 12v-2h6v2' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/dashboard.css" />
+  <script src="/chart.umd.min.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>📊 لوحة متابعة الوظائف</h1>
+      <div class="sub" id="lastUpdated">جاري التحميل…</div>
+    </div>
+    <div class="spacer"></div>
+    <a class="btn" href="/">← العودة للوظائف</a>
+    <button class="btn pri" id="refreshBtn">🔄 تحديث</button>
+  </header>
+
+  <main class="wrap">
+    <div class="err" id="errBox"></div>
+
+    <section class="kpis">
+      <div class="kpi"><div class="lbl">إجمالي الوظائف</div><div class="val" id="kpiTotal">—</div></div>
+      <div class="kpi pri"><div class="lbl">الوظائف المتاحة</div><div class="val" id="kpiActive">—</div></div>
+      <div class="kpi ok"><div class="lbl">المسحوبة اليوم</div><div class="val" id="kpiToday">—</div></div>
+      <div class="kpi ok"><div class="lbl">تم التقديم عليها</div><div class="val" id="kpiApplied">—</div></div>
+      <div class="kpi warn"><div class="lbl">محفوظة</div><div class="val" id="kpiSaved">—</div></div>
+      <div class="kpi bad"><div class="lbl">مخفية</div><div class="val" id="kpiHidden">—</div></div>
+    </section>
+
+    <section class="dashboard">
+      <div class="card wide">
+        <h2>الوظائف المسحوبة يومياً (آخر 14 يوم)</h2>
+        <div class="chart-box"><canvas id="dailyChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>حالة الوظائف</h2>
+        <div class="chart-box"><canvas id="statusChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>نمط العمل</h2>
+        <div class="chart-box"><canvas id="workModeChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>الدول المسحوب منها (أعلى 12)</h2>
+        <div class="chart-box"><canvas id="countriesChart"></canvas></div>
+      </div>
+
+      <div class="card">
+        <h2>الوظائف حسب المصدر (APIs)</h2>
+        <div class="chart-box"><canvas id="sourcesChart"></canvas></div>
+      </div>
+
+      <div class="card wide">
+        <h2>نسبة استهلاك الكوتا المتبقية (%)</h2>
+        <div class="chart-box"><canvas id="quotaChart"></canvas></div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/dashboard.js"></script>
+</body>
+</html>

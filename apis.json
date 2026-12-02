@@ -1,0 +1,17 @@
+{
+  "provider": "RapidAPI",
+  "providerUrl": "https://rapidapi.com/hub",
+  "authentication": "RapidAPI key sent in the x-rapidapi-key header",
+  "sources": [
+    { "name": "LinkedIn Job Search API", "host": "linkedin-job-search-api.p.rapidapi.com", "rapidApiUrl": "https://rapidapi.com/" },
+    { "name": "JSearch", "host": "jsearch.p.rapidapi.com", "rapidApiUrl": "https://rapidapi.com/" },
+    { "name": "Glassdoor Real-Time", "host": "glassdoor-real-time.p.rapidapi.com", "rapidApiUrl": "https://rapidapi.com/" },
+    { "name": "LinkedIn Posts Scraper API", "host": "linkedin-posts-scraper-api.p.rapidapi.com", "rapidApiUrl": "https://rapidapi.com/" },
+    { "name": "Bayt Jobs Scraper", "host": "bayt-jobs-scraper.p.rapidapi.com", "rapidApiUrl": "https://rapidapi.com/" },
+    { "name": "The Jobs API — US & Canada", "host": "the-jobs-api-us-canada-job-search.p.rapidapi.com", "rapidApiUrl": "https://rapidapi.com/" },
+    { "name": "Best LinkedIn Jobs Scraper", "host": "best-linkedin-jobs-scraper-free-1000-calls.p.rapidapi.com", "rapidApiUrl": "https://rapidapi.com/" },
+    { "name": "Naukrigulf API by API.SH", "host": "naukrigulf-api-by-api-sh.p.rapidapi.com", "rapidApiUrl": "https://rapidapi.com/" },
+    { "name": "Unlimited LinkedIn Scraper", "host": "unlimited-linkedin-scraper.p.rapidapi.com", "rapidApiUrl": "https://rapidapi.com/" },
+    { "name": "Workable API by API.SH", "host": "workable-api-by-api-sh.p.rapidapi.com", "rapidApiUrl": "https://rapidapi.com/" }
+  ]
+}

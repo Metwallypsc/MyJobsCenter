@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مركز الوظائف</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231f6feb'/%3E%3Cpath d='M9 12h14v11H9zM13 12v-2h6v2' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f4f6f9;--card:#fff;--ink:#17202a;--mute:#667085;--line:#e3e8ef;--pri:#1f6feb;--pri-ink:#fff;--ok:#12805c;--warn:#b25e09;--bad:#c0362c;--chip:#eef2f7;--shadow:0 1px 2px rgba(16,24,40,.06);--r:10px}
+@media (prefers-color-scheme:dark){:root{--bg:#0f141a;--card:#171e27;--ink:#e6ebf1;--mute:#98a2b3;--line:#273140;--pri:#4c8dff;--pri-ink:#0b1220;--chip:#212b38;--shadow:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 "Segoe UI",Tahoma,system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--pri)}
+header.top{position:sticky;top:0;z-index:20;background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+header h1{font-size:18px;margin:0}
+.sub{color:var(--mute);font-size:12px}
+.spacer{flex:1}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 12px}
+.btn:hover{border-color:var(--pri)}
+.btn.pri{background:var(--pri);color:var(--pri-ink);border-color:var(--pri);font-weight:600}
+.btn.sm{padding:3px 9px;font-size:12px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.quota{display:flex;gap:6px;flex-wrap:wrap}
+.q{background:var(--chip);border-radius:999px;padding:2px 9px;font-size:11.5px;color:var(--mute)}
+.q.low{background:#fdecea;color:var(--bad)}
+.banner{background:#fff4e5;color:#7a4a00;padding:8px 16px;font-size:13px;border-bottom:1px solid #f1d9b0}
+.datebar{background:var(--card);border-bottom:1px solid var(--line);padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.datebar b{font-size:13px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+.seg button{border:0;background:transparent;padding:6px 13px;border-inline-start:1px solid var(--line)}
+.seg button:first-child{border-inline-start:0}
+.seg button.on{background:var(--pri);color:var(--pri-ink);font-weight:600}
+.datebar input[type=date],.datebar select{border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px}
+main{display:grid;grid-template-columns:270px minmax(320px,1fr) minmax(360px,1.15fr);gap:12px;padding:12px 16px;align-items:start}
+@media (max-width:1180px){main{grid-template-columns:250px 1fr}#detail{grid-column:1/-1;order:3;position:static!important;max-height:none!important}}
+@media (max-width:760px){main{grid-template-columns:1fr}}
+aside#filters,#detail,.list-wrap{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+aside#filters{padding:10px 12px;position:sticky;top:112px;max-height:calc(100vh - 124px);overflow:auto}
+#detail{position:sticky;top:112px;max-height:calc(100vh - 124px);overflow:auto;padding:16px}
+.fg{border-bottom:1px solid var(--line);padding:9px 0}
+.fg:last-child{border-bottom:0}
+.fg h4{margin:0 0 6px;font-size:12.5px;color:var(--mute);font-weight:600;display:flex;justify-content:space-between}
+.fg input[type=text],.fg input[type=search]{width:100%;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:5px 8px;margin-bottom:5px}
+.opt{display:flex;gap:7px;align-items:center;padding:1.5px 0;font-size:13px}
+.opt .n{margin-inline-start:auto;color:var(--mute);font-size:11.5px}
+.opt.dis{opacity:.45}
+.scroll{max-height:170px;overflow:auto}
+.list-head{display:flex;align-items:center;gap:10px;padding:9px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.card{display:flex;gap:10px;padding:11px 12px;border-bottom:1px solid var(--line);cursor:pointer;position:relative}
+.card:hover{background:color-mix(in srgb,var(--pri) 5%,transparent)}
+.card.sel{background:color-mix(in srgb,var(--pri) 11%,transparent);box-shadow:inset -3px 0 0 var(--pri)}
+.card.hid{opacity:.5}
+.logo{width:38px;height:38px;border-radius:8px;background:var(--chip);flex:none;object-fit:contain;display:grid;place-items:center;font-weight:700;color:var(--mute);overflow:hidden}
+.card h3{margin:0;font-size:14.5px;line-height:1.35}
+.meta{color:var(--mute);font-size:12.5px;margin-top:1px}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:5px}
+.chip{background:var(--chip);border-radius:6px;padding:1px 7px;font-size:11.5px;color:var(--mute)}
+.chip.remote{background:#e3f6ee;color:var(--ok)}.chip.hybrid{background:#fff1dc;color:var(--warn)}.chip.onsite{background:#e8eefc;color:#2f55b8}
+.chip.m-hi{background:#e3f6ee;color:var(--ok);font-weight:600}.chip.m-mid{background:#fff1dc;color:var(--warn);font-weight:600}.chip.m-lo{background:var(--chip);color:var(--mute)}.chip.flag{background:#fdecea;color:var(--bad)}
+.chip.new{background:var(--pri);color:var(--pri-ink)}.chip.mail{background:#e3f6ee;color:var(--ok)}.chip.stat{background:#efe7fb;color:#6b3fb5}
+.empty{padding:36px;text-align:center;color:var(--mute)}
+#detail h2{margin:0 0 4px;font-size:19px;line-height:1.35}
+.kv{display:grid;grid-template-columns:110px 1fr;gap:3px 10px;margin:12px 0;font-size:13px}
+.kv dt{color:var(--mute)}.kv dd{margin:0;overflow-wrap:anywhere}
+.sec{margin-top:14px}.sec h5{margin:0 0 6px;font-size:12.5px;color:var(--mute)}
+.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.desc{white-space:pre-wrap;overflow-wrap:anywhere;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;max-height:520px;overflow:auto;font-size:13.5px;line-height:1.7;unicode-bidi:plaintext}
+.emailbox{display:flex;gap:6px;align-items:center;background:#e9f8f1;color:#0b5f43;border-radius:8px;padding:5px 9px;direction:ltr;width:fit-content;max-width:100%}
+.note{width:100%;min-height:54px;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px}
+.modal{position:fixed;inset:0;background:rgba(10,15,25,.5);z-index:50;display:none;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto}
+.modal.open{display:flex}
+.panel{background:var(--card);border-radius:12px;width:min(720px,100%);padding:18px;border:1px solid var(--line)}
+.panel h2{margin:0 0 10px;font-size:17px}
+.log{background:#0d1117;color:#c9d1d9;border-radius:8px;padding:10px;height:230px;overflow:auto;font:12px/1.5 Consolas,monospace;direction:ltr;white-space:pre-wrap;margin-top:10px}
+label.f{display:block;margin:10px 0 3px;font-size:12.5px;color:var(--mute)}
+.panel input[type=text],.panel input[type=number],.panel textarea,.panel input[type=password]{width:100%;border:1px solid var(--line);background:var(--card);border-radius:8px;padding:6px 8px}
+.panel textarea{min-height:70px;direction:ltr}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.settings-section{border:1px solid var(--line);border-radius:10px;padding:10px 12px;margin-top:10px}
+.settings-section h3{font-size:14px;margin:0 0 8px}
+.settings-section .sub{margin-bottom:7px}
+.source-grid{display:grid;grid-template-columns:1fr 1fr;gap:3px 12px}
+.field-error{color:var(--bad);font-size:12px;margin:-1px 0 5px;min-height:0}
+.invalid{border-color:var(--bad)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 15%,transparent)}
+.settings-error{background:#fdecea;color:var(--bad);border:1px solid #efb4ae;border-radius:8px;padding:7px 9px;margin-top:8px;display:none}
+.settings-error.on{display:block}
+@media (max-width:560px){.grid2,.source-grid{grid-template-columns:1fr}}
+.est{font-size:12px;color:var(--mute);margin-top:4px}
+.toast{position:fixed;bottom:18px;inset-inline-start:18px;background:#17202a;color:#fff;padding:8px 14px;border-radius:8px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
+.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<header class="top">
+  <div><h1>مركز الوظائف</h1><div class="sub" id="lastPull">—</div></div>
+  <div class="quota" id="quota"></div>
+  <div class="spacer"></div>
+  <a class="btn" href="/dashboard.html" style="text-decoration:none">📊 لوحة المتابعة</a>
+  <button class="btn" id="btnSettings">⚙ الإعدادات</button>
+  <button class="btn pri" id="btnPull">⬇ سحب الجديد</button>
+</header>
+<div class="banner" id="roBanner" hidden>وضع القراءة فقط (الصفحة مفتوحة كملف). لتشغيل زرار السحب شغّل <b>start.bat</b> وافتح <b>http://localhost:4317</b>.</div>
+
+<div class="datebar">
+  <b>تاريخ النشر:</b>
+  <div class="seg" id="datePreset"></div>
+  <span class="sub">أو من</span><input type="date" id="dFrom"><span class="sub">إلى</span><input type="date" id="dTo">
+  <span class="spacer"></span>
+  <b>الترتيب:</b>
+  <select id="sort">
+    <option value="date">الأحدث نشراً</option>
+    <option value="match">الأنسب لسيرتي</option>
+    <option value="rating">الأعلى تقييماً</option>
+    <option value="seen">الأحدث سحباً</option>
+    <option value="dateAsc">الأقدم نشراً</option>
+    <option value="company">الشركة (أ-ي)</option>
+    <option value="sources">الأكثر مصادر</option>
+  </select>
+</div>
+
+<main>
+  <aside id="filters"></aside>
+  <section class="list-wrap">
+    <div class="list-head"><b id="count"></b><span class="spacer"></span><button class="btn sm" id="btnReset">إعادة ضبط الفلاتر</button></div>
+    <div id="list"></div>
+  </section>
+  <section id="detail"><div class="empty">اختر وظيفة من القائمة لعرض نص الإعلان والإيميل ولينك التقديم.</div></section>
+</main>
+
+<div class="modal" id="pullModal"><div class="panel">
+  <h2>سحب وظائف جديدة</h2>
+  <div class="sub">اختيار المصادر هنا مؤقت لهذه السحبة فقط. لتغيير الاختيارات الافتراضية استخدم الإعدادات.</div>
+  <div id="pullSources"></div>
+  <div class="est" id="pullEst"></div>
+  <div class="row" style="margin-top:12px"><button class="btn pri" id="pullGo">ابدأ السحب</button><button class="btn" data-close>إغلاق</button><span class="sub" id="pullState"></span></div>
+  <div class="log" id="pullLog">جاهز.</div>
+</div></div>
+
+<div class="modal" id="setModal"><div class="panel">
+  <h2>الإعدادات</h2>
+  <div class="settings-error" id="cfgErrors"></div>
+  <div class="settings-section">
+    <h3>🔎 البحث</h3>
+    <label class="f">المسميات الوظيفية (واحد في كل سطر)</label><textarea id="cfgTitles"></textarea><div class="field-error" id="errTitles"></div>
+    <label class="f">الأماكن (سطر لكل مكان: <code>Egypt, eg</code> — الاسم بالإنجليزي ثم كود الدولة)</label><textarea id="cfgLocs"></textarea><div class="field-error" id="errLocs"></div>
+    <label class="f">مجموعات JSearch (سطر لكل مجموعة، المسميات بينها <code>OR</code> — كل مجموعة = طلب واحد لكل مكان)</label><textarea id="cfgGroups"></textarea>
+    <label class="f">دول مستبعدة (سطر لكل دولة بالإنجليزي — لا تُسحب ولا تظهر)</label><textarea id="cfgExcl" style="min-height:44px"></textarea>
+    <label class="opt"><input type="checkbox" id="cfgRemote"> ضمّن بحث الوظائف الريموت (بدون مكان)</label>
+  </div>
+  <div class="settings-section">
+    <h3>📡 المصادر الافتراضية</h3>
+    <div class="sub">هذه الاختيارات تكون مفعلة تلقائيًا في نافذة السحب، ويمكن تغييرها لسحبة واحدة من هناك.</div>
+    <div class="source-grid">
+      <label class="opt"><input type="checkbox" class="cfg-source" data-source="linkedinJobs"> LinkedIn Jobs</label>
+      <label class="opt"><input type="checkbox" class="cfg-source" data-source="jsearch"> JSearch</label>
+      <label class="opt"><input type="checkbox" class="cfg-source" data-source="glassdoor"> Glassdoor</label>
+      <label class="opt"><input type="checkbox" class="cfg-source" data-source="bayt"> Bayt</label>
+      <label class="opt"><input type="checkbox" class="cfg-source" data-source="linkedinPosts"> LinkedIn Posts</label>
+      <label class="opt"><input type="checkbox" class="cfg-source" data-source="theJobsApi"> The Jobs API</label>
+      <label class="opt"><input type="checkbox" class="cfg-source" data-source="bestLinkedin"> Best LinkedIn Scraper</label>
+      <label class="opt"><input type="checkbox" class="cfg-source" data-source="naukrigulf"> Naukrigulf</label>
+      <label class="opt"><input type="checkbox" class="cfg-source" data-source="linkedinSearch"> LinkedIn Search (عام)</label>
+      <label class="opt"><input type="checkbox" class="cfg-source" data-source="workable"> Workable</label>
+    </div>
+    <div class="field-error" id="errSources"></div>
+  </div>
+  <div class="settings-section">
+    <h3>⚙ حدود السحب</h3>
+    <div class="grid2">
+      <div><label class="f">LinkedIn Jobs: أقصى عدد وظائف للمواقع</label><input type="number" id="cfgLiMax" min="1" max="100"><div class="field-error" id="errLiMax"></div></div>
+      <div><label class="f">LinkedIn Jobs: أقصى عدد للريموت</label><input type="number" id="cfgLiRemote" min="1" max="100"><div class="field-error" id="errLiRemote"></div></div>
+      <div><label class="f">Glassdoor: تفاصيل لكل سحبة</label><input type="number" id="cfgGdDet" min="0" max="100"><div class="field-error" id="errGdDet"></div></div>
+      <div><label class="f">JSearch: صفحات لكل بحث</label><input type="number" id="cfgJsPages" min="1" max="5"><div class="field-error" id="errJsPages"></div></div>
+      <div><label class="f">Bayt: طلبات لكل سحبة</label><input type="number" id="cfgBaytReq" min="1" max="10"><div class="field-error" id="errBaytReq"></div></div>
+      <div><label class="f">The Jobs API: وظائف لكل دولة</label><input type="number" id="cfgTjLimit" min="1" max="1000"><div class="field-error" id="errTjLimit"></div></div>
+      <div><label class="f">Best LinkedIn: صفحات لكل دولة</label><input type="number" id="cfgBlPages" min="1" max="10"><div class="field-error" id="errBlPages"></div></div>
+      <div><label class="f">Naukrigulf: صفحات لكل دولة</label><input type="number" id="cfgNgPages" min="1" max="5"><div class="field-error" id="errNgPages"></div></div>
+      <div><label class="f">Workable: عدد الشركات لكل سحبة</label><input type="number" id="cfgWkReq" min="1" max="100"><div class="field-error" id="errWkReq"></div></div>
+    </div>
+  </div>
+  <div class="settings-section">
+    <h3>📝 LinkedIn Posts وBayt</h3>
+    <label class="f">Bayt: كلمات البحث (واحد في كل سطر)</label><textarea id="cfgBaytKw"></textarea>
+    <label class="f">Workable — company handle أو رابط الشركة (سطر لكل شركة)</label><textarea id="cfgWkCompanies" placeholder="huggingface أو https://apply.workable.com/huggingface/"></textarea>
+    <label class="f">بحث LinkedIn العام: استعلام واحد في كل سطر</label><textarea id="cfgLiSearch" placeholder="product manager hiring OR vacancy"></textarea>
+    <div class="grid2">
+      <div><label class="f">LinkedIn Search: صفحات لكل استعلام</label><input type="number" id="cfgLiSearchPages" min="1" max="10"><div class="field-error" id="errLiSearchPages"></div></div>
+      <div><label class="f">LinkedIn Search: نتائج لكل صفحة</label><input type="number" id="cfgLiSearchMax" min="1" max="20"><div class="field-error" id="errLiSearchMax"></div></div>
+      <div><label class="f">LinkedIn Search: الفترة الزمنية</label><input type="text" id="cfgLiSearchDate" placeholder="m1 أو d7"><div class="field-error" id="errLiSearchDate"></div></div>
+    </div>
+    <label class="f">LinkedIn Posts — روابط شركات/أشخاص تتابع منشوراتهم (رابط في كل سطر)</label><textarea id="cfgWatch" placeholder="https://www.linkedin.com/company/…"></textarea>
+    <label class="f">كلمات تدل على التوظيف في المنشورات (سطر لكل كلمة)</label><textarea id="cfgKw"></textarea>
+  </div>
+  <div class="settings-section">
+    <h3>🔐 الحساب</h3>
+    <label class="f">RapidAPI key</label><input type="password" id="cfgKey" autocomplete="off"><div class="sub">اتركه كما هو إذا ظهر مقنّعًا، أو اتركه فارغًا إذا كان مضبوطًا في متغير البيئة.</div>
+  </div>
+  <div class="row" style="margin-top:14px"><button class="btn pri" id="cfgSave">حفظ</button><button class="btn" data-close>إلغاء</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ---------- tiny helpers ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+function h(tag, attrs, ...kids) {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs || {})) {
+    if (v === false || v == null) continue;
+    if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else if (k === 'text') e.textContent = v; else e.setAttribute(k, v === true ? '' : v);
+  }
+  for (const c of kids.flat(Infinity)) if (c != null && c !== false) e.append(c.nodeType ? c : document.createTextNode(c));
+  return e;
+}
+const safeUrl = (u) => /^https?:\/\//i.test(u || '') ? u : '#';
+const isLi = (u) => { try { return /(^|\.)linkedin\.com$/i.test(new URL(u).hostname); } catch { return false; } };
+const toast = (m) => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); setTimeout(() => t.classList.remove('on'), 2200); };
+const BANK_RE = /(\bbank\b|\bbanks\b|banking|\bbanque\b|بنك|مصرف)/i;
+const norm = (s) => String(s || '').toLowerCase().replace(/[^a-z0-9؀-ۿ]+/g, ' ').trim();
+const MODE_AR = { remote: 'ريموت', hybrid: 'هايبرد', onsite: 'أونسايت', unknown: 'غير محدد' };
+const SRC_AR = { 'linkedin-jobs': 'LinkedIn Jobs', jsearch: 'JSearch', glassdoor: 'Glassdoor', bayt: 'Bayt', 'linkedin-posts': 'LinkedIn Posts', 'the-jobs-api': 'The Jobs API', 'best-linkedin': 'Best LinkedIn Scraper', naukrigulf: 'Naukrigulf', 'linkedin-search': 'LinkedIn Search', workable: 'Workable' };
+
+/* ---------- state ---------- */
+let SERVER = false, DB = { meta: {}, jobs: [] }, STATE = {}, CFG = null;
+let sel = null, shown = 100;
+const F = { text: '', exclude: '', preset: 'all', from: '', to: '', sort: 'date', country: new Set(), city: '', hq: '', mode: new Set(), source: new Set(), exp: new Set(), etype: new Set(),
+  relevant: true, noBanks: true, noAgency: false, hasEmail: false, extApply: false, hasSalary: false, hideExpired: true, status: 'active', unseenOnly: false, cv: 'all', minMatch: 0, hideForeign: true, minRating: 0, unrated: true };
+const PRESETS = [['all', 'الكل', 0], ['24h', '24 ساعة', 1], ['3d', '3 أيام', 3], ['7d', 'أسبوع', 7], ['14d', 'أسبوعين', 14], ['30d', 'شهر', 30]];
+
+/* ---------- data loading ---------- */
+async function api(path, opt) {
+  const r = await fetch(path, opt && { ...opt, headers: { 'Content-Type': 'application/json' }, body: opt.body ? JSON.stringify(opt.body) : undefined });
+  if (!r.ok) throw new Error((await r.json().catch(() => ({}))).error || r.status);
+  return r.json();
+}
+async function load() {
+  try { await api('/api/ping'); SERVER = location.protocol.startsWith('http'); } catch { SERVER = false; }
+  if (SERVER) { DB = await api('/api/jobs'); STATE = await api('/api/state'); }
+  else {
+    await new Promise((ok) => { const s = document.createElement('script'); s.src = 'data/jobs.js'; s.onload = s.onerror = ok; document.head.append(s); });
+    DB = window.JOB_HUB || { meta: {}, jobs: [] };
+    try { STATE = JSON.parse(localStorage.getItem('jobhub.state') || '{}'); } catch { STATE = {}; }
+  }
+  $('#roBanner').hidden = SERVER; $('#btnPull').disabled = !SERVER; $('#btnSettings').disabled = !SERVER;
+  prepAll();
+  renderTop(); renderAll();
+}
+async function setState(key, patch) {
+  STATE[key] = { ...(STATE[key] || {}), ...patch };
+  if (!STATE[key].status && !STATE[key].note && !STATE[key].starred && !STATE[key].seen) delete STATE[key];
+  if (SERVER) api('/api/state/' + encodeURIComponent(key), { method: 'PATCH', body: patch }).catch(() => {});
+  else localStorage.setItem('jobhub.state', JSON.stringify(STATE));
+}
+
+/* ---------- CV match (transparent keyword heuristic built from profile.json) ---------- */
+const DUTCH = new Set('de het een en van voor met niet wij je jij ons bij naar ook als aan zijn wordt door om jouw onze dat'.split(' '));
+const GERMAN = new Set('und der die das nicht mit für wir sie ist ein eine bei auf zu von im den dem'.split(' '));
+function langOf(text) {
+  const w = norm(text).split(' ').slice(0, 400); if (w.length < 25) return '';
+  let nl = 0, de = 0; for (const x of w) { if (DUTCH.has(x)) nl++; if (GERMAN.has(x)) de++; }
+  if (nl / w.length > 0.14 && nl > de) return 'nl'; if (de / w.length > 0.14) return 'de'; return '';
+}
+const hasWord = (hay, k) => hay.includes(' ' + norm(k));
+function prep(j) {
+  j._ts = j.datePosted ? Date.parse(j.datePosted) : 0; j._seen = Date.parse(j.firstSeen || 0) || 0; j._srcs = [...new Set((j.sources || []).map((s) => s.name))];
+  j._m = computeMatch(j);
+}
+function prepAll() { DB.jobs.forEach(prep); }
+function computeMatch(j) {
+  const P = DB.meta && DB.meta.profile; if (!P) return { score: 0, parts: [], flags: [], cv: '', partial: true };
+  const title = ' ' + norm(j.title) + ' ', text = ' ' + norm(j.title + ' ' + (j.description || '')) + ' ';
+  const partial = (j.description || '').length < 200;
+  const fam = /(product (manager|owner|lead|management|director)|head of product|(vp|vice president)( of)? product|chief product officer|\bcpo\b|\bpo\b|\bpm\b)/i.test(j.title) ? 'pm' : /(business (systems )?analy|\bba\b|functional analyst|systems analyst|requirements|analist)/i.test(j.title) ? 'ba' : '';
+  const parts = []; let score = 0;
+  let tp = 0; if (fam) tp = (F.cv === 'all' || F.cv === fam) ? 35 : 25; else if (titleRelevant(j)) tp = 30;
+  score += tp; parts.push(['المسمى', tp, 35]);
+  const words = title.trim().split(' ');
+  const sen = words.some((w) => P.seniorWords.includes(w)) ? 10 : 0, jun = P.juniorWords.some((w) => title.includes(' ' + w + ' ')) ? -25 : 0;
+  score += sen + jun; parts.push(['الأقدمية في المسمى', sen + jun, 10]);
+  const ex = { '5-10': 10, '10+': 10, '2-5': 0, '0-2': -15 }[j.experience] || 0; score += ex; parts.push(['سنوات الخبرة المطلوبة', ex, 10]);
+  if (!partial) {
+    const g = P.skills, hit = (arr) => arr.filter((k) => hasWord(text, k));
+    const core = new Set([...hit(g.product), ...hit(g.analysis), ...hit(g.leadership), ...hit(g.tools)]);
+    const sk = Math.round(Math.min(1, core.size / 10) * 35), dom = Math.min(10, hit(g.domains).length * 4);
+    score += sk + dom; parts.push(['مهارات السيرة في النص (' + core.size + ')', sk, 35], ['المجال (GRC/Gov/ERP…)', dom, 10]);
+    j._hits = [...core, ...hit(g.domains)];
+  } else score = Math.min(score, 60);
+  score = Math.max(0, Math.min(100, Math.round(score)));
+  const flags = [], full = (j.title + ' ' + (j.description || '')).toLowerCase();
+  if (/\bcbap\b/.test(full)) flags.push('يذكر CBAP'); if (/\bpmp\b/.test(full)) flags.push('يذكر PMP'); if (/\b(cspo|csm|psm|pspo|safe agilist)\b/.test(full)) flags.push('يذكر شهادة Scrum/SAFe');
+  const L = langOf(j.description || ''); if (L === 'nl') flags.push('نص هولندي'); if (L === 'de') flags.push('نص ألماني');
+  const y = [...full.matchAll(/(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years|yrs|سنوات|سنة)/g)].map((m) => +m[1]).filter((n) => n >= 2 && n <= 25);
+  j._years = y.length ? Math.max(...y) : 0;
+  j._foreign = L === 'nl' || L === 'de';
+  return { score, parts, flags, partial, cv: fam, lang: L };
+}
+
+/* ---------- derived job info ---------- */
+function titleRelevant(j) {
+  if (j.type === 'post') return true;
+  const P = (DB.meta && DB.meta.profile) || {};
+  const phrases = [...new Set([...(DB.meta.titles || []), ...(P.titlePhrases || [])].map(norm).filter(Boolean))];
+  if (!phrases.length) return true;
+  const t = ' ' + norm(j.title) + ' ';
+  return phrases.some((p) => t.includes(' ' + p + ' '));
+}
+const bestApply = (j) => { const a = (j.links || []).filter((l) => l.kind === 'apply'); return a.find((l) => !isLi(l.url)) || a[0] || null; };
+const hasExt = (j) => (j.links || []).some((l) => l.kind === 'apply' && !isLi(l.url));
+const isExpired = (j) => j.validThrough && Date.parse(j.validThrough) < Date.now();
+function ago(j) {
+  if (!j._ts) return 'تاريخ غير معروف';
+  const d = Date.now() - j._ts, hr = d / 3600e3;
+  if (j.dateApprox) { const days = Math.floor(d / 86400e3); return days <= 0 ? 'اليوم' : days === 1 ? 'أمس' : `قبل ${days} أيام`; }
+  if (hr < 1) return 'قبل دقائق'; if (hr < 24) return `قبل ${Math.floor(hr)} ساعة`;
+  const days = Math.floor(hr / 24); return days === 1 ? 'أمس' : days < 30 ? `قبل ${days} يوم` : new Date(j._ts).toLocaleDateString('ar-EG');
+}
+
+/* ---------- filtering (with facet "skip") ---------- */
+const EMPLOYMENT_AR = { 'full-time': 'دوام كامل', 'part-time': 'دوام جزئي', contract: 'عقد / تعاقد', internship: 'تدريب', freelance: 'عمل حر', volunteer: 'تطوع', casual: 'دوام مرن', '': 'غير محدد' };
+function employmentTypeKey(value) {
+  const s = String(value || '').toLowerCase().replace(/[_-]+/g, ' ').replace(/\s+/g, ' ').trim();
+  if (!s) return '';
+  if (/\bfull\s*time\b|دوام كامل|\bpermanent\b|\bvaste baan\b|\bvaste\b/.test(s)) return 'full-time';
+  if (/\bpart\s*time\b|دوام جزئي/.test(s)) return 'part-time';
+  if (/\bcontract(or)?\b|\bfixed term\b|\btemporary\b|\bعقد\b/.test(s)) return 'contract';
+  if (/\bintern(ship)?\b|\btrainee\b|تدريب/.test(s)) return 'internship';
+  if (/\bfreelance\b|\bfreelancer\b/.test(s)) return 'freelance';
+  if (/\bvolunteer\b|تطوع/.test(s)) return 'volunteer';
+  if (/\bcasual\b/.test(s)) return 'casual';
+  return '';
+}
+const TESTS = {
+  text: (j) => { const q = norm(F.text); if (!q) return true; const hay = norm(j.title + ' ' + j.company + ' ' + j.description + ' ' + (j.skills || []).join(' ')); return q.split(' ').every((w) => hay.includes(w)); },
+  exclude: (j) => { const ws = F.exclude.split(/[,،\n]/).map(norm).filter(Boolean); if (!ws.length) return true; const hay = norm(j.title + ' ' + j.company); return !ws.some((w) => hay.includes(w)); },
+  date: (j) => {
+    const p = PRESETS.find((x) => x[0] === F.preset);
+    if (p && p[2]) { if (!j._ts || j._ts < Date.now() - p[2] * 86400e3) return false; }
+    if (F.from && (!j._ts || j._ts < Date.parse(F.from))) return false;
+    if (F.to && (!j._ts || j._ts > Date.parse(F.to) + 86400e3)) return false;
+    return true;
+  },
+  country: (j) => !F.country.size || F.country.has(j.country || ''),
+  city: (j) => !F.city || norm(j.city + ' ' + j.locationText).includes(norm(F.city)),
+  hq: (j) => !F.hq || norm(j.hq + ' ' + j.company).includes(norm(F.hq)),
+  mode: (j) => !F.mode.size || F.mode.has(j.workMode || 'unknown'),
+  source: (j) => !F.source.size || j._srcs.some((s) => F.source.has(s)),
+  exp: (j) => !F.exp.size || F.exp.has(j.experience || ''),
+  etype: (j) => !F.etype.size || F.etype.has(employmentTypeKey(j.employmentType)),
+  flags: (j) => {
+    if (F.relevant && !titleRelevant(j)) return false;
+    if (F.noBanks && BANK_RE.test(j.company + ' ' + (j.industry || ''))) return false;
+    if (F.noAgency && j.isAgency) return false;
+    if (F.hasEmail && !(j.emails || []).length) return false;
+    if (F.extApply && !hasExt(j)) return false;
+    if (F.hasSalary && !j.salary) return false;
+    if (F.hideExpired && isExpired(j)) return false;
+    return true;
+  },
+  rating: (j) => !F.minRating || (j.rating ? j.rating >= F.minRating : F.unrated),
+  match: (j) => (!F.minMatch || (j._m && j._m.score >= F.minMatch)) && !(F.hideForeign && j._foreign),
+  status: (j) => {
+    const s = (STATE[j.key] || {}), st = s.status || '';
+    if (F.unseenOnly && s.seen) return false;
+    if (F.status === 'active') return st !== 'hidden';
+    if (F.status === 'all') return true;
+    if (F.status === 'starred') return !!s.starred;
+    return st === F.status;
+  },
+};
+const filtered = (skip) => DB.jobs.filter((j) => Object.entries(TESTS).every(([k, f]) => k === skip || f(j)));
+function sortJobs(a) {
+  const s = F.sort;
+  const cmp = { date: (x, y) => y._ts - x._ts, match: (x, y) => y._m.score - x._m.score || y._ts - x._ts, rating: (x, y) => (y.rating || 0) - (x.rating || 0) || y._ts - x._ts, dateAsc: (x, y) => (x._ts || 9e15) - (y._ts || 9e15), seen: (x, y) => y._seen - x._seen || y._ts - x._ts,
+    company: (x, y) => (x.company || '').localeCompare(y.company || ''), sources: (x, y) => y._srcs.length - x._srcs.length || y._ts - x._ts }[s];
+  return a.sort(cmp);
+}
+
+/* ---------- rendering ---------- */
+function renderTop() {
+  const m = DB.meta || {};
+  $('#lastPull').textContent = m.lastPull ? 'آخر سحب: ' + new Date(m.lastPull).toLocaleString('ar-EG') + ` — ${DB.jobs.length} وظيفة محفوظة` : 'لسه ما تم سحب — اضغط «سحب الجديد»';
+  const q = (m.quota || {}), box = $('#quota'); box.replaceChildren();
+  const add = (label, o, key, lim) => { if (!o || o[key] === undefined) return; const low = o[key] <= Math.max(2, o[lim] * 0.1); box.append(h('span', { class: 'q' + (low ? ' low' : ''), title: o.resetAt ? 'يتجدد: ' + new Date(o.resetAt).toLocaleDateString('ar-EG') : '' }, `${label}: ${o[key]}/${o[lim]}`)); };
+  add('LinkedIn طلبات', q['linkedin-job-search-api.p.rapidapi.com'], 'requestsRemaining', 'requestsLimit');
+  add('LinkedIn وظائف', q['linkedin-job-search-api.p.rapidapi.com'], 'jobsRemaining', 'jobsLimit');
+  add('JSearch', q['jsearch.p.rapidapi.com'], 'requestsRemaining', 'requestsLimit');
+  add('Glassdoor', q['glassdoor-real-time.p.rapidapi.com'], 'requestsRemaining', 'requestsLimit');
+  add('Bayt', q['bayt-jobs-scraper.p.rapidapi.com'], 'requestsRemaining', 'requestsLimit');
+  add('Posts', q['linkedin-posts-scraper-api.p.rapidapi.com'], 'requestsRemaining', 'requestsLimit');
+}
+function opt(label, checked, onch, n, dis) { return h('label', { class: 'opt' + (dis ? ' dis' : '') }, h('input', { type: 'checkbox', checked: checked ? true : false, onchange: (e) => onch(e.target.checked) }), label, n !== undefined ? h('span', { class: 'n' }, n) : null); }
+function facet(title, key, set, labelOf, extra) {
+  const base = filtered(key), counts = new Map();
+  for (const j of base) { const v = extra(j); counts.set(v, (counts.get(v) || 0) + 1); }
+  for (const v of set) if (!counts.has(v)) counts.set(v, 0);
+  const rows = [...counts.entries()].sort((a, b) => b[1] - a[1]);
+  return h('div', { class: 'fg' }, h('h4', {}, title, set.size ? h('a', { href: '#', onclick: (e) => { e.preventDefault(); set.clear(); renderAll(); } }, 'مسح') : null),
+    h('div', { class: 'scroll' }, rows.map(([v, n]) => opt(labelOf(v), set.has(v), (c) => { c ? set.add(v) : set.delete(v); renderAll(); }, n, n === 0 && !set.has(v)))));
+}
+function renderFilters() {
+  const el = $('#filters'); const keepScroll = el.scrollTop; el.replaceChildren();
+  const text = h('input', { type: 'search', placeholder: 'ابحث في العنوان / الشركة / النص', value: F.text, oninput: (e) => { F.text = e.target.value; renderList(); } });
+  const ex = h('input', { type: 'text', placeholder: 'استبعد كلمات (فاصلة بينهم)', value: F.exclude, oninput: (e) => { F.exclude = e.target.value; renderList(); } });
+  el.append(h('div', { class: 'fg' }, text, ex));
+  el.append(h('div', { class: 'fg' }, h('h4', {}, 'الحالة'),
+    h('select', { onchange: (e) => { F.status = e.target.value; renderAll(); }, style: 'width:100%;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--card)' },
+      [['active', 'الكل (بدون المخفي)'], ['all', 'الكل مع المخفي'], ['starred', '⭐ المحفوظة'], ['applied', 'قدمت عليها'], ['hidden', 'المخفية']].map(([v, l]) => h('option', { value: v, selected: F.status === v }, l))),
+    opt('الجديدة فقط (لم أفتحها)', F.unseenOnly, (c) => { F.unseenOnly = c; renderAll(); })));
+  el.append(facet('مكان الوظيفة (الدولة)', 'country', F.country, (v) => v || 'غير محدد', (j) => j.country || ''));
+  el.append(h('div', { class: 'fg' }, h('h4', {}, 'المدينة / مقر الشركة'),
+    h('input', { type: 'text', placeholder: 'مدينة الوظيفة (مثال: Cairo)', value: F.city, oninput: (e) => { F.city = e.target.value; renderList(); } }),
+    h('input', { type: 'text', placeholder: 'مقر الشركة / اسمها (مثال: London)', value: F.hq, oninput: (e) => { F.hq = e.target.value; renderList(); } })));
+  el.append(facet('نظام العمل', 'mode', F.mode, (v) => MODE_AR[v] || v, (j) => j.workMode || 'unknown'));
+  el.append(facet('المصدر', 'source', F.source, (v) => SRC_AR[v] || v, (j) => j._srcs[0]));
+  el.append(facet('سنوات الخبرة المطلوبة', 'exp', F.exp, (v) => v || 'غير محدد', (j) => j.experience || ''));
+  el.append(facet('نوع التوظيف', 'etype', F.etype, (v) => EMPLOYMENT_AR[v] || 'غير محدد', (j) => employmentTypeKey(j.employmentType)));
+  el.append(h('div', { class: 'fg' }, h('h4', {}, 'ملاءمة السيرة الذاتية'),
+    h('select', { onchange: (e) => { F.cv = e.target.value; prepAll(); renderAll(); }, style: 'width:100%;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:6px' },
+      [['all', 'السيرتان معاً'], ['pm', 'سيرة Product Manager'], ['ba', 'سيرة Senior BA']].map(([v, l]) => h('option', { value: v, selected: F.cv === v }, l))),
+    h('div', { class: 'sub', style: 'display:flex;justify-content:space-between' }, h('span', {}, 'الحد الأدنى للملاءمة'), h('b', { id: 'mmVal' }, F.minMatch + '%')),
+    h('input', { type: 'range', min: 0, max: 100, step: 5, value: F.minMatch, style: 'width:100%', oninput: (e) => { F.minMatch = +e.target.value; $('#mmVal').textContent = F.minMatch + '%'; renderList(); }, onchange: renderAll }),
+    opt('إخفاء الإعلانات الهولندية/الألمانية', F.hideForeign, (c) => { F.hideForeign = c; renderAll(); })));
+  el.append(h('div', { class: 'fg' }, h('h4', {}, 'تقييم الشركة (Glassdoor)'),
+    h('select', { onchange: (e) => { F.minRating = +e.target.value; renderAll(); }, style: 'width:100%;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:4px' },
+      [[0, 'كل التقييمات'], [3, '3.0 فأكثر'], [3.5, '3.5 فأكثر'], [4, '4.0 فأكثر'], [4.5, '4.5 فأكثر']].map(([v, l]) => h('option', { value: v, selected: F.minRating === v }, l))),
+    opt('ضمّن الشركات بدون تقييم', F.unrated, (c) => { F.unrated = c; renderAll(); }),
+    h('div', { class: 'sub' }, DB.jobs.filter((j) => j.rating).length + ' وظيفة فيها تقييم (من Glassdoor فقط).')));
+  el.append(h('div', { class: 'fg' }, h('h4', {}, 'فلاتر ذكية'),
+    opt('المسمى مطابق لما أبحث عنه فقط', F.relevant, (c) => { F.relevant = c; renderAll(); }),
+    opt('استبعاد البنوك', F.noBanks, (c) => { F.noBanks = c; renderAll(); }),
+    opt('استبعاد شركات التوظيف (Agencies)', F.noAgency, (c) => { F.noAgency = c; renderAll(); }),
+    opt('فيها إيميل تقديم', F.hasEmail, (c) => { F.hasEmail = c; renderAll(); }),
+    opt('فيها رابط تقديم خارج LinkedIn', F.extApply, (c) => { F.extApply = c; renderAll(); }),
+    opt('فيها راتب', F.hasSalary, (c) => { F.hasSalary = c; renderAll(); }),
+    opt('إخفاء الوظائف المنتهية', F.hideExpired, (c) => { F.hideExpired = c; renderAll(); })));
+  el.scrollTop = keepScroll;
+}
+function card(j) {
+  const st = STATE[j.key] || {};
+  const logo = j.logo ? h('img', { class: 'logo', src: safeUrl(j.logo), loading: 'lazy', referrerpolicy: 'no-referrer', onerror: (e) => e.target.replaceWith(h('div', { class: 'logo' }, (j.company || '?')[0])) }) : h('div', { class: 'logo' }, (j.company || '?')[0]);
+  const place = [j.city, j.country].filter(Boolean).filter((x, i, a) => a.indexOf(x) === i).join('، ');
+  return h('div', { class: 'card' + (sel === j.key ? ' sel' : '') + (st.status === 'hidden' ? ' hid' : ''), onclick: () => select(j.key) }, logo,
+    h('div', { style: 'min-width:0;flex:1' },
+      h('h3', { dir: 'auto' }, st.starred ? '⭐ ' : '', j.title),
+      h('div', { class: 'meta', dir: 'auto' }, [j.company, place].filter(Boolean).join(' · ')),
+      h('div', { class: 'chips' },
+        !st.seen && Date.now() - j._seen < 7 * 86400e3 ? h('span', { class: 'chip new' }, 'جديد') : null,
+        h('span', { class: 'chip ' + (j._m.score >= 70 ? 'm-hi' : j._m.score >= 45 ? 'm-mid' : 'm-lo'), title: j._m.partial ? 'تقدير من العنوان فقط (النص غير متاح)' : 'ملاءمة للسيرة' }, (j._m.partial ? '~' : '') + j._m.score + '%'),
+        j._m.flags.map((f) => h('span', { class: 'chip flag' }, f)),
+        h('span', { class: 'chip ' + (j.workMode || 'unknown') }, MODE_AR[j.workMode || 'unknown']),
+        h('span', { class: 'chip' }, '🕒 ' + ago(j)),
+        (j.emails || []).length ? h('span', { class: 'chip mail' }, '✉ إيميل') : null,
+        hasExt(j) ? h('span', { class: 'chip' }, '🔗 رابط تقديم') : null,
+        j.rating ? h('span', { class: 'chip' }, '★ ' + j.rating) : null,
+        j.salary ? h('span', { class: 'chip' }, '💰') : null,
+        j.type === 'post' ? h('span', { class: 'chip' }, 'منشور') : null,
+        st.status === 'applied' ? h('span', { class: 'chip stat' }, 'قدمت') : null,
+        isExpired(j) ? h('span', { class: 'chip' }, 'منتهية') : null,
+        j._srcs.map((s) => h('span', { class: 'chip' }, SRC_AR[s] || s)))));
+}
+let LIST = [];
+function renderList() {
+  LIST = sortJobs(filtered());
+  $('#count').textContent = `${LIST.length} وظيفة من ${DB.jobs.length}`;
+  const box = $('#list'); box.replaceChildren();
+  if (!LIST.length) { box.append(h('div', { class: 'empty' }, DB.jobs.length ? 'مفيش نتائج بالفلاتر دي — جرّب توسّع الفلاتر.' : 'لسه مفيش بيانات. اضغط «سحب الجديد».')); return; }
+  LIST.slice(0, shown).forEach((j) => box.append(card(j)));
+  if (LIST.length > shown) box.append(h('div', { class: 'empty' }, h('button', { class: 'btn', onclick: () => { shown += 100; renderList(); } }, `عرض المزيد (${LIST.length - shown})`)));
+}
+function renderAll() { renderFilters(); renderList(); if (sel) renderDetail(); }
+
+/* ---------- detail ---------- */
+function select(key) { sel = key; if (!(STATE[key] || {}).seen) setState(key, { seen: true }); renderList(); renderDetail(); if (innerWidth < 1180) $('#detail').scrollIntoView({ behavior: 'smooth' }); }
+function renderDetail() {
+  const j = DB.jobs.find((x) => x.key === sel); const box = $('#detail'); box.replaceChildren();
+  if (!j) { box.append(h('div', { class: 'empty' }, 'اختر وظيفة من القائمة.')); return; }
+  const st = STATE[j.key] || {};
+  const best = bestApply(j);
+  const copy = (t) => navigator.clipboard.writeText(t).then(() => toast('اتنسخ: ' + t)).catch(() => toast('تعذر النسخ'));
+  const kv = [['الشركة', j.companyUrl && !isLi(j.companyUrl) ? h('a', { href: safeUrl(j.companyUrl), target: '_blank', rel: 'noopener' }, j.company) : j.company],
+    ['مكان الوظيفة', j.locationText || [j.city, j.country].filter(Boolean).join('، ')], ['مقر الشركة', j.hq], ['نظام العمل', MODE_AR[j.workMode || 'unknown']],
+    ['تاريخ النشر', j._ts ? new Date(j._ts).toLocaleDateString('ar-EG', { dateStyle: 'long' }) + (j.dateApprox ? ' (تقريبي)' : '') : ''],
+    ['ينتهي', j.validThrough ? new Date(j.validThrough).toLocaleDateString('ar-EG', { dateStyle: 'medium' }) : ''],
+    ['نوع التوظيف', j.employmentType], ['الخبرة', j.experience], ['المستوى', j.seniority], ['الراتب', j.salary], ['المجال', j.industry], ['حجم الشركة', j.companySize], ['تقييم الشركة', j.rating]]
+    .filter(([, v]) => v);
+  box.append(h('h2', { dir: 'auto' }, j.title), h('div', { class: 'meta', dir: 'auto' }, j.company));
+  box.append(h('dl', { class: 'kv' }, kv.map(([k, v]) => [h('dt', {}, k), h('dd', { dir: 'auto' }, v)])));
+  const M = j._m;
+  box.append(h('div', { class: 'sec' }, h('h5', {}, 'ملاءمة السيرة الذاتية (تقدير آلي من كلمات السيرتين)'),
+    h('div', { class: 'row' }, h('span', { class: 'chip ' + (M.score >= 70 ? 'm-hi' : M.score >= 45 ? 'm-mid' : 'm-lo'), style: 'font-size:14px;padding:3px 10px' }, (M.partial ? '~' : '') + M.score + '%'),
+      M.cv ? h('span', { class: 'chip' }, 'الأنسب: ' + (DB.meta.profile ? DB.meta.profile.cvs[M.cv].label : M.cv)) : null, M.flags.map((f) => h('span', { class: 'chip flag' }, f))),
+    h('div', { class: 'sub', style: 'margin-top:6px' }, M.parts.map(([l, v, mx]) => `${l}: ${v}/${mx}`).join(' · ') + (M.partial ? ' — النص مش متاح، فالتقدير من العنوان فقط.' : '')),
+    (j._hits || []).length ? h('div', { class: 'chips' }, j._hits.slice(0, 14).map((k) => h('span', { class: 'chip' }, k))) : null));
+
+  const emails = (j.emails || []);
+  const apply = h('div', { class: 'sec' }, h('h5', {}, 'التقديم'));
+  if (emails.length) apply.append(h('div', { class: 'row', style: 'margin-bottom:6px' }, emails.map((e) => h('span', { class: 'emailbox' }, '✉ ', h('a', { href: 'mailto:' + e + '?subject=' + encodeURIComponent('Application — ' + j.title) }, e), h('button', { class: 'btn sm', onclick: () => copy(e) }, 'نسخ')))));
+  else apply.append(h('div', { class: 'sub', style: 'margin-bottom:6px' }, 'مفيش إيميل ظاهر في الإعلان.'));
+  const row = h('div', { class: 'row' });
+  if (best) row.append(h('a', { class: 'btn pri', href: safeUrl(best.url), target: '_blank', rel: 'noopener' }, 'قدّم الآن — ' + (best.label || new URL(best.url).hostname)));
+  for (const l of (j.links || []).filter((x) => x !== best)) row.append(h('a', { class: 'btn sm', href: safeUrl(l.url), target: '_blank', rel: 'noopener' }, (l.kind === 'company' ? '🏢 ' : l.kind === 'post' ? '📝 ' : '🔗 ') + (l.label || new URL(l.url).hostname)));
+  row.append(h('a', { class: 'btn sm', target: '_blank', rel: 'noopener', href: 'https://www.google.com/search?q=' + encodeURIComponent(`${j.company} careers ${j.title}`) }, '🔎 دوّر على صفحة التقديم'));
+  apply.append(row);
+  if (best && isLi(best.url)) apply.append(h('div', { class: 'sub', style: 'margin-top:6px' }, 'الرابط الوحيد المتاح من LinkedIn — جرّب موقع الشركة أو البحث.'));
+  box.append(apply);
+
+  box.append(h('div', { class: 'sec' }, h('h5', {}, 'متابعة'), h('div', { class: 'row' },
+    h('button', { class: 'btn sm', onclick: () => { setState(j.key, { starred: !st.starred }); renderAll(); } }, st.starred ? '⭐ محفوظة' : '☆ احفظ'),
+    h('button', { class: 'btn sm', onclick: () => { setState(j.key, { status: st.status === 'applied' ? '' : 'applied' }); renderAll(); } }, st.status === 'applied' ? '✔ قدمت (إلغاء)' : 'قدمت عليها'),
+    h('button', { class: 'btn sm', onclick: () => { setState(j.key, { status: st.status === 'hidden' ? '' : 'hidden' }); renderAll(); } }, st.status === 'hidden' ? 'إظهار' : 'إخفاء')),
+    h('textarea', { class: 'note', placeholder: 'ملاحظات…', style: 'margin-top:6px', onchange: (e) => setState(j.key, { note: e.target.value }) }, st.note || '')));
+
+  if ((j.skills || []).length) box.append(h('div', { class: 'sec' }, h('h5', {}, 'المهارات'), h('div', { class: 'chips' }, j.skills.map((s) => h('span', { class: 'chip' }, s)))));
+  const dsec = h('div', { class: 'sec' }, h('h5', {}, 'نص الإعلان'));
+  if (j.description) dsec.append(h('div', { class: 'desc', dir: 'auto' }, j.description));
+  else {
+    dsec.append(h('div', { class: 'sub' }, 'النص مش متاح من المصدر ده لسه.'));
+    if (SERVER && (j.sources || []).some((s) => s.name === 'glassdoor')) dsec.append(h('button', { class: 'btn sm', style: 'margin-top:6px', onclick: async (ev) => { ev.target.disabled = true; ev.target.textContent = 'جاري الجلب…'; try { const nj = await api('/api/glassdoor-details', { method: 'POST', body: { key: j.key } }); Object.assign(j, nj, { _ts: j._ts, _seen: j._seen, _srcs: j._srcs }); toast('تم جلب التفاصيل'); renderAll(); } catch (e) { toast('فشل: ' + e.message); ev.target.disabled = false; ev.target.textContent = 'جلب نص الإعلان من Glassdoor (يستهلك طلب)'; } } }, 'جلب نص الإعلان من Glassdoor (يستهلك طلب)'));
+  }
+  box.append(dsec);
+  box.append(h('div', { class: 'sec sub' }, 'المصادر: ' + (j.sources || []).map((s) => `${SRC_AR[s.name] || s.name} (${new Date(s.fetchedAt).toLocaleDateString('ar-EG')})`).join('، ')));
+}
+
+/* ---------- controls ---------- */
+function initControls() {
+  const seg = $('#datePreset');
+  PRESETS.forEach(([id, label]) => seg.append(h('button', { 'data-id': id, class: F.preset === id ? 'on' : '', onclick: () => { F.preset = id; F.from = F.to = ''; $('#dFrom').value = $('#dTo').value = ''; syncSeg(); renderAll(); } }, label)));
+  const syncSeg = () => seg.querySelectorAll('button').forEach((b) => b.classList.toggle('on', b.dataset.id === F.preset));
+  $('#dFrom').onchange = (e) => { F.from = e.target.value; F.preset = 'all'; syncSeg(); renderAll(); };
+  $('#dTo').onchange = (e) => { F.to = e.target.value; F.preset = 'all'; syncSeg(); renderAll(); };
+  $('#sort').onchange = (e) => { F.sort = e.target.value; renderList(); };
+  $('#btnReset').onclick = () => { Object.assign(F, { text: '', exclude: '', preset: 'all', from: '', to: '', city: '', hq: '', relevant: true, noBanks: true, noAgency: false, hasEmail: false, extApply: false, hasSalary: false, hideExpired: true, status: 'active', unseenOnly: false, cv: 'all', minMatch: 0, hideForeign: true, minRating: 0, unrated: true }); ['country', 'mode', 'source', 'exp', 'etype'].forEach((k) => F[k].clear()); $('#dFrom').value = $('#dTo').value = ''; syncSeg(); renderAll(); };
+  document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => b.closest('.modal').classList.remove('open'));
+  document.querySelectorAll('.modal').forEach((m) => m.addEventListener('mousedown', (e) => { if (e.target === m && m.id !== 'pullModal') m.classList.remove('open'); }));
+  $('#btnPull').onclick = openPull; $('#btnSettings').onclick = openSettings;
+  $('#cfgSave').onclick = saveSettings; $('#pullGo').onclick = startPull;
+}
+
+/* ---------- pull ---------- */
+const SRC_IDS = [['linkedinJobs', 'LinkedIn Jobs'], ['jsearch', 'JSearch (Google for Jobs)'], ['glassdoor', 'Glassdoor'], ['bayt', 'Bayt (مصر والخليج — 20 وظيفة/طلب)'], ['linkedinPosts', 'LinkedIn Posts (قائمة المتابعة)'], ['theJobsApi', 'The Jobs API (US & Canada)'], ['bestLinkedin', 'Best LinkedIn Scraper'], ['naukrigulf', 'Naukrigulf'], ['linkedinSearch', 'LinkedIn Search (عام)'], ['workable', 'Workable']];
+let pollT = null;
+async function openPull() {
+  $('#pullModal').classList.add('open');
+  CFG = await api('/api/config'); const est = await api('/api/estimate');
+  const box = $('#pullSources'); box.replaceChildren();
+  SRC_IDS.forEach(([id, label]) => box.append(h('label', { class: 'opt' }, h('input', { type: 'checkbox', 'data-src': id, checked: CFG.sources[id] ? true : false, onchange: updateEst }), label, h('span', { class: 'n', id: 'est-' + id }))));
+  window.__est = est.estimate; updateEst();
+  const s = await api('/api/pull'); if (s.running) { poll(); }
+}
+function updateEst() {
+  const est = window.__est || {}; let total = 0;
+  SRC_IDS.forEach(([id]) => { const on = $(`[data-src=${id}]`).checked, r = est[id] ? est[id].requests : 0; $('#est-' + id).textContent = on ? `~${r} طلب` : ''; if (on) total += r; });
+  $('#pullEst').textContent = `تقدير الاستهلاك: ~${total} طلب API. السحب بيجيب الجديد من آخر سحبة بس، والكوتا الشهرية ظاهرة فوق.`;
+}
+async function startPull() {
+  const only = SRC_IDS.map(([id]) => id).filter((id) => $(`[data-src=${id}]`).checked); if (!only.length) return toast('اختر مصدر واحد على الأقل');
+  try { await api('/api/pull', { method: 'POST', body: { only } }); } catch (e) { return toast(e.message); }
+  $('#pullLog').textContent = ''; poll();
+}
+function poll() {
+  clearInterval(pollT); $('#pullGo').disabled = true;
+  const tick = async () => {
+    const s = await api('/api/pull'); const log = $('#pullLog'); log.textContent = s.log.join('\n'); log.scrollTop = log.scrollHeight;
+    $('#pullState').textContent = s.running ? '⏳ شغال…' : '✔ خلص';
+    if (!s.running) {
+      clearInterval(pollT); $('#pullGo').disabled = false;
+      const sum = Object.values(s.summary || {}); const nNew = sum.reduce((a, x) => a + x.new, 0);
+      $('#pullState').textContent = `✔ خلص — ${nNew} وظيفة جديدة`; DB = await api('/api/jobs');
+      prepAll();
+      renderTop(); renderAll();
+    }
+  };
+  pollT = setInterval(tick, 1200); tick();
+}
+
+/* ---------- settings ---------- */
+const SETTING_LIMITS = {
+  cfgLiMax: [1, 100, 'عدد LinkedIn للمواقع'],
+  cfgLiRemote: [1, 100, 'عدد LinkedIn للريموت'],
+  cfgGdDet: [0, 100, 'تفاصيل Glassdoor'],
+  cfgJsPages: [1, 5, 'صفحات JSearch'],
+  cfgBaytReq: [1, 10, 'طلبات Bayt'],
+  cfgTjLimit: [1, 1000, 'وظائف The Jobs API'],
+  cfgBlPages: [1, 10, 'صفحات Best LinkedIn'],
+  cfgNgPages: [1, 5, 'صفحات Naukrigulf'],
+  cfgWkReq: [1, 100, 'عدد شركات Workable'],
+  cfgLiSearchPages: [1, 10, 'صفحات LinkedIn Search'],
+  cfgLiSearchMax: [1, 20, 'نتائج LinkedIn Search'],
+};
+const readLines = (id) => $('#' + id).value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+function clearSettingErrors() {
+  document.querySelectorAll('#setModal .invalid').forEach((e) => e.classList.remove('invalid'));
+  document.querySelectorAll('#setModal .field-error').forEach((e) => { e.textContent = ''; });
+  $('#cfgErrors').classList.remove('on'); $('#cfgErrors').textContent = '';
+}
+function settingError(id, message) {
+  const input = $('#' + id); if (input) input.classList.add('invalid');
+  const error = $('#err' + id.slice(3)); if (error) error.textContent = message;
+}
+function validateSettings() {
+  clearSettingErrors();
+  const titles = readLines('cfgTitles');
+  const locations = readLines('cfgLocs');
+  const errors = [];
+  const dup = (xs) => new Set(xs.map((x) => norm(x))).size !== xs.length;
+  if (!titles.length) { settingError('cfgTitles', 'أضف مسمى وظيفي واحدًا على الأقل.'); errors.push('المسميات الوظيفية مطلوبة.'); }
+  else if (dup(titles)) { settingError('cfgTitles', 'يوجد مسمى مكرر.'); errors.push('احذف المسميات المكررة.'); }
+  const parsed = locations.map((line) => { const p = line.split(',').map((s) => s.trim()); return { line, name: p[0], country: (p[1] || '').toLowerCase() }; });
+  if (!parsed.length) { settingError('cfgLocs', 'أضف مكانًا واحدًا على الأقل.'); errors.push('الأماكن مطلوبة.'); }
+  else if (parsed.some((x) => !x.name || !/^[a-z]{2}$/.test(x.country))) { settingError('cfgLocs', 'كل مكان يجب أن يكون بصيغة Name, country-code مثل Egypt, eg.'); errors.push('صيغة الأماكن غير صحيحة.'); }
+  else if (dup(parsed.map((x) => x.name + ',' + x.country))) { settingError('cfgLocs', 'يوجد مكان مكرر.'); errors.push('احذف الأماكن المكررة.'); }
+  if (!document.querySelector('.cfg-source:checked')) { $('#errSources').textContent = 'اختر مصدرًا واحدًا على الأقل.'; errors.push('اختر مصدرًا واحدًا على الأقل.'); }
+  for (const [id, [min, max, label]] of Object.entries(SETTING_LIMITS)) {
+    const value = Number($('#' + id).value);
+    if (!Number.isInteger(value) || value < min || value > max) { settingError(id, `${label}: أدخل رقمًا صحيحًا من ${min} إلى ${max}.`); errors.push(`${label} غير صحيح.`); }
+  }
+  const dateRestrict = $('#cfgLiSearchDate').value.trim();
+  if (dateRestrict && !/^[dwmy]\d+$/.test(dateRestrict)) { $('#cfgLiSearchDate').classList.add('invalid'); $('#errLiSearchDate').textContent = 'استخدم صيغة مثل d7 أو m1.'; errors.push('فترة LinkedIn Search غير صحيحة.'); }
+  if (errors.length) { $('#cfgErrors').textContent = errors.join(' '); $('#cfgErrors').classList.add('on'); return null; }
+  return { titles, locations: parsed.map(({ name, country }) => ({ name, country })), groups: readLines('cfgGroups').map((l) => l.split(/\s+OR\s+/i).map((x) => x.trim()).filter(Boolean)).filter((g) => g.length) };
+}
+async function openSettings() {
+  CFG = await api('/api/config'); $('#setModal').classList.add('open');
+  clearSettingErrors();
+  $('#cfgKey').value = CFG.apiKey; $('#cfgTitles').value = CFG.search.titles.join('\n'); $('#cfgLocs').value = CFG.search.locations.map((l) => `${l.name}, ${l.country}`).join('\n');
+  $('#cfgGroups').value = (CFG.search.jsearchGroups || []).map((g) => g.join(' OR ')).join('\n'); $('#cfgRemote').checked = CFG.search.includeRemote; $('#cfgLiMax').value = CFG.limits.linkedinMaxJobs; $('#cfgLiRemote').value = CFG.limits.linkedinRemoteMaxJobs;
+  $('#cfgExcl').value = (CFG.exclude && CFG.exclude.countries || []).join('\n');
+  document.querySelectorAll('.cfg-source').forEach((e) => { e.checked = !!CFG.sources[e.dataset.source]; });
+  $('#cfgGdDet').value = CFG.limits.glassdoorDetailsPerPull; $('#cfgJsPages').value = CFG.limits.jsearchPages; $('#cfgBaytReq').value = CFG.limits.baytRequestsPerPull; $('#cfgTjLimit').value = CFG.limits.theJobsApiLimit; $('#cfgBlPages').value = CFG.limits.bestLinkedinPages; $('#cfgNgPages').value = CFG.limits.naukrigulfPages;
+  $('#cfgBaytKw').value = (CFG.search.baytKeywords || []).join('\n'); $('#cfgWkCompanies').value = (CFG.workableCompanies || []).join('\n'); $('#cfgLiSearch').value = (CFG.linkedinSearchQueries || []).join('\n'); $('#cfgLiSearchPages').value = CFG.limits.linkedinSearchPages; $('#cfgLiSearchMax').value = CFG.limits.linkedinSearchMaxResults; $('#cfgLiSearchDate').value = CFG.limits.linkedinSearchDateRestrict || ''; $('#cfgWatch').value = CFG.postsWatchlist.join('\n'); $('#cfgKw').value = CFG.postsKeywords.join('\n');
+}
+async function saveSettings() {
+  const parsed = validateSettings(); if (!parsed) return;
+  const sources = {}; document.querySelectorAll('.cfg-source').forEach((e) => { sources[e.dataset.source] = e.checked; });
+  const body = { sources, workableCompanies: readLines('cfgWkCompanies'), exclude: { countries: readLines('cfgExcl') }, apiKey: $('#cfgKey').value, search: { titles: parsed.titles, includeRemote: $('#cfgRemote').checked, jsearchGroups: parsed.groups, locations: parsed.locations, baytKeywords: readLines('cfgBaytKw') }, linkedinSearchQueries: readLines('cfgLiSearch'),
+    limits: { linkedinMaxJobs: +$('#cfgLiMax').value, linkedinRemoteMaxJobs: +$('#cfgLiRemote').value, glassdoorDetailsPerPull: +$('#cfgGdDet').value, jsearchPages: +$('#cfgJsPages').value, baytRequestsPerPull: +$('#cfgBaytReq').value, theJobsApiLimit: +$('#cfgTjLimit').value, bestLinkedinPages: +$('#cfgBlPages').value, naukrigulfPages: +$('#cfgNgPages').value, workableRequestsPerPull: +$('#cfgWkReq').value, linkedinSearchPages: +$('#cfgLiSearchPages').value, linkedinSearchMaxResults: +$('#cfgLiSearchMax').value, linkedinSearchDateRestrict: $('#cfgLiSearchDate').value.trim() }, postsWatchlist: readLines('cfgWatch'), postsKeywords: readLines('cfgKw') };
+  try { await api('/api/config', { method: 'PUT', body }); $('#setModal').classList.remove('open'); toast('تم الحفظ'); DB = await api('/api/jobs'); prepAll(); renderAll(); } catch (e) { toast('فشل الحفظ: ' + e.message); }
+}
+
+initControls(); load();
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+# Local secrets
+.env
+
+# Personal/runtime data
+data/jobs.json
+data/jobs.js
+data/state.json
+data/quota.json
+data/cache.json
+data/pulls.log
+data/profile.json
+cvs/
+
+# Local backups and OS files
+.backup-*/
+Thumbs.db
+.DS_Store

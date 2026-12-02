@@ -1,0 +1,4 @@
+' Runs Job Hub in the background (no console window). Put a shortcut to this file in shell:startup to have it always running.
+Set fso = CreateObject("Scripting.FileSystemObject")
+dir = fso.GetParentFolderName(WScript.ScriptFullName)
+CreateObject("WScript.Shell").Run "cmd /c cd /d """ & dir & """ && node server.js", 0, False

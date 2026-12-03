@@ -1,13 +1,18 @@
-// Job Hub — local job aggregator server (zero dependencies, Node 18+)
+// Job Hub — local job aggregator server (Node 18+, pdf-parse, mammoth)
 // Run:  node server.js        (add --open to open the browser)
 'use strict';
 const http = require('http');
 const fs = require('fs');
 const path = require('path');
+const crypto = require('crypto');
 const { exec } = require('child_process');
+const pdfParse = require('pdf-parse');
+const mammoth = require('mammoth');
 
 const ROOT = __dirname;
 const DATA = path.join(ROOT, 'data');
+const CV_DIR = path.join(DATA, 'cvs');
+const CV_FILES = path.join(CV_DIR, 'files');
 const F = {
   config: path.join(ROOT, 'config.json'),
   jobs: path.join(DATA, 'jobs.json'),
@@ -17,8 +22,10 @@ const F = {
   cache: path.join(DATA, 'cache.json'),
   log: path.join(DATA, 'pulls.log'),
   profile: path.join(DATA, 'profile.json'),
+  cvs: path.join(CV_DIR, 'index.json'),
 };
 fs.mkdirSync(DATA, { recursive: true });
+fs.mkdirSync(CV_FILES, { recursive: true });
 
 /* ---------------------------------------------------------------- config */
 const DEFAULT_CONFIG = {
@@ -81,6 +88,70 @@ function loadDotEnv() {
 }
 loadDotEnv();
 const getKey = () => process.env.RAPIDAPI_KEY || loadConfig().apiKey;
+
+/* ---------------------------------------------------------------- local CVs */
+const CV_MAX_BYTES = 15 * 1024 * 1024;
+const CV_EXTENSIONS = new Set(['.pdf', '.docx']);
+const readCvs = () => readJson(F.cvs, []);
+const saveCvs = (items) => writeJson(F.cvs, items);
+const safeFileName = (name) => String(name || 'cv').replace(/[^\w\-. ()\u0600-\u06ff]/g, '_').slice(0, 120);
+function profileTerms(profile) {
+  const terms = [];
+  for (const group of Object.values(profile.skills || {})) terms.push(...(Array.isArray(group) ? group : []));
+  return [...new Set(terms.map((x) => String(x).trim()).filter(Boolean))];
+}
+function profileFromText(text, filename, id) {
+  const base = readJson(F.profile, {});
+  const normalized = norm(text);
+  const knownSkills = {};
+  for (const [group, values] of Object.entries(base.skills || {})) knownSkills[group] = [...new Set((values || []).filter((x) => normalized.includes(norm(x))))];
+  const lines = String(text).split(/\r?\n/).map((x) => x.trim()).filter(Boolean);
+  const headline = lines.slice(0, 15).filter((x) => x.length <= 100).filter((x) => /(product|analyst|manager|owner|business|project|consultant|director|lead)/i.test(x)).slice(0, 8);
+  const years = [...String(text).matchAll(/(\d{1,2})\s*\+?\s*(?:years|yrs|سنوات|سنة)/gi)].map((m) => Number(m[1])).filter((n) => n > 0 && n <= 50);
+  const label = safeFileName(filename).replace(/\.[^.]+$/, '') || 'CV';
+  return {
+    id, label, headline, yearsExperience: years.length ? Math.max(...years) : (base.yearsExperience || 0),
+    certifications: { ...(base.certifications || {}) }, languages: [...(base.languages || [])],
+    skills: knownSkills, juniorWords: [...(base.juniorWords || [])], seniorWords: [...(base.seniorWords || [])],
+    titlePhrases: headline,
+  };
+}
+function cvMeta(item) {
+  return { id: item.id, filename: item.filename, label: item.profile && item.profile.label || item.filename, extension: item.extension, size: item.size, uploadedAt: item.uploadedAt, textLength: item.textLength, status: item.status || 'ready' };
+}
+function runtimeCvProfiles() {
+  const legacy = readJson(F.profile, null);
+  const uploaded = readCvs().filter((x) => x.status === 'ready' && x.profile).map((x) => ({ id: x.id, label: x.profile.label || x.filename, profile: x.profile }));
+  return { legacy, uploaded, summaries: readCvs().map(cvMeta) };
+}
+function readRawBody(req, limit = CV_MAX_BYTES + 1024 * 1024) {
+  return new Promise((resolve, reject) => {
+    const chunks = []; let total = 0; let done = false;
+    req.on('data', (chunk) => { if (done) return; total += chunk.length; if (total > limit) { done = true; reject(new Error('الملف أكبر من الحد المسموح (15MB).')); return; } chunks.push(chunk); });
+    req.on('end', () => { if (!done) resolve(Buffer.concat(chunks)); });
+    req.on('error', (e) => { if (!done) reject(e); });
+  });
+}
+function parseMultipart(buffer, contentType) {
+  const match = String(contentType || '').match(/boundary=(?:"([^"]+)"|([^;]+))/i);
+  if (!match) throw new Error('صيغة رفع الملف غير صحيحة.');
+  const boundary = Buffer.from('--' + (match[1] || match[2])); const parts = [];
+  let start = 0;
+  while ((start = buffer.indexOf(boundary, start)) !== -1) {
+    const partStart = start + boundary.length; const next = buffer.indexOf(boundary, partStart); if (next === -1) break;
+    const part = buffer.slice(partStart, next); start = next;
+    const headerEnd = part.indexOf(Buffer.from('\r\n\r\n')); if (headerEnd === -1) continue;
+    const headers = part.slice(0, headerEnd).toString('utf8'); let body = part.slice(headerEnd + 4);
+    if (body.slice(-2).toString() === '\r\n') body = body.slice(0, -2);
+    const name = (headers.match(/name="([^"]+)"/i) || [])[1]; const filename = (headers.match(/filename="([^"]*)"/i) || [])[1];
+    if (filename) parts.push({ name, filename: Buffer.from(filename, 'binary').toString('utf8'), data: body });
+  }
+  return parts;
+}
+async function extractCvText(buffer, extension) {
+  if (extension === '.pdf') return (await pdfParse(buffer)).text || '';
+  return (await mammoth.extractRawText({ buffer })).value || '';
+}
 
 /* ---------------------------------------------------------------- helpers */
 const now = () => new Date();
@@ -995,7 +1066,36 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'GET' && p === '/data/jobs.js') return send(res, 200, fs.existsSync(F.jobsJs) ? fs.readFileSync(F.jobsJs) : 'window.JOB_HUB={meta:{},jobs:[]};', MIME['.js']);
     if (req.method === 'GET' && p === '/api/ping') return send(res, 200, { ok: true });
-    if (req.method === 'GET' && p === '/api/jobs') { const s = loadStore(); return send(res, 200, { meta: { ...s.meta, titles: loadConfig().search.titles, profile: readJson(F.profile, null), quota: readJson(F.quota, {}) }, jobs: Object.values(s.jobs) }); }
+    if (req.method === 'GET' && p === '/api/jobs') { const s = loadStore(); const cv = runtimeCvProfiles(); return send(res, 200, { meta: { ...s.meta, titles: loadConfig().search.titles, profile: cv.legacy, cvProfiles: cv.uploaded, cvs: cv.summaries, quota: readJson(F.quota, {}) }, jobs: Object.values(s.jobs) }); }
+    if (req.method === 'GET' && p === '/api/cvs') return send(res, 200, runtimeCvProfiles().summaries);
+    if (req.method === 'POST' && p === '/api/cvs') {
+      const contentType = req.headers['content-type'] || '';
+      const parts = parseMultipart(await readRawBody(req), contentType);
+      if (!parts.length) return send(res, 400, { error: 'لم يتم اختيار ملف CV.' });
+      const cvs = readCvs(); const results = [];
+      for (const part of parts) {
+        const original = safeFileName(part.filename); const extension = path.extname(original).toLowerCase();
+        try {
+          if (!CV_EXTENSIONS.has(extension)) throw new Error('مسموح برفع PDF أو DOCX فقط.');
+          if (!part.data.length || part.data.length > CV_MAX_BYTES) throw new Error('حجم الملف يجب أن يكون بين 1 بايت و15MB.');
+          if (extension === '.pdf' && part.data.slice(0, 5).toString() !== '%PDF-') throw new Error('الملف ليس PDF صالحًا.');
+          if (extension === '.docx' && part.data.slice(0, 2).toString('binary') !== 'PK') throw new Error('الملف ليس DOCX صالحًا.');
+          const text = String(await extractCvText(part.data, extension)).replace(/\u0000/g, ' ').trim();
+          if (text.length < 40) throw new Error('تعذر استخراج نص كافٍ من الملف. ارفعي PDF نصيًا وليس صورة ممسوحة.');
+          const id = crypto.randomUUID(); const storedName = id + extension;
+          fs.writeFileSync(path.join(CV_FILES, storedName), part.data);
+          const item = { id, filename: original, extension, storedName, size: part.data.length, uploadedAt: iso(now()), textLength: text.length, status: 'ready', text, profile: profileFromText(text, original, id) };
+          cvs.push(item); results.push({ ok: true, cv: cvMeta(item) });
+        } catch (e) { results.push({ ok: false, filename: original, error: e.message }); }
+      }
+      saveCvs(cvs); return send(res, 200, { results, cvs: cvs.map(cvMeta) });
+    }
+    if (req.method === 'DELETE' && p.startsWith('/api/cvs/')) {
+      const id = decodeURIComponent(p.slice('/api/cvs/'.length)); const cvs = readCvs(); const item = cvs.find((x) => x.id === id);
+      if (!item) return send(res, 404, { error: 'السيرة غير موجودة.' });
+      if (item.storedName) { try { fs.unlinkSync(path.join(CV_FILES, item.storedName)); } catch {} }
+      saveCvs(cvs.filter((x) => x.id !== id)); return send(res, 200, { ok: true, cvs: readCvs().map(cvMeta) });
+    }
     if (p === '/api/state') {
       if (req.method === 'GET') return send(res, 200, readJson(F.state, {}));
     }

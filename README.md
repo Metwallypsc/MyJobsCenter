@@ -5,7 +5,7 @@
 My Jobs Center aggregates Product, Product Owner, and Business Analysis opportunities into one Arabic-first dashboard. It normalizes results from multiple providers, explains why a role may fit a profile, and keeps application tracking under the user's control.
 
 ![Node.js](https://img.shields.io/badge/Node.js-18%2B-339933?logo=node.js&logoColor=white)
-![Dependencies](https://img.shields.io/badge/dependencies-zero-2ea44f)
+![Dependencies](https://img.shields.io/badge/dependencies-minimal-2ea44f)
 ![Runtime](https://img.shields.io/badge/runtime-local--first-1f6feb)
 
 ## Case study
@@ -26,6 +26,7 @@ I built a small local product that combines discovery, prioritization, and appli
 - Filters for country, remote mode, source, company rating, and fit.
 - Saved, applied, hidden, and notes states for the application pipeline.
 - Quota-aware pulls to protect limited API plans.
+- Upload multiple PDF/DOCX CVs and compare a role against the best matching profile.
 
 ## How it works
 
@@ -39,7 +40,7 @@ flowchart LR
   F --> G[Local tracking and notes]
 ```
 
-The app runs on `127.0.0.1`, uses Node.js 18+ with no npm dependencies, and stores runtime data locally. A live pull requires the user's own RapidAPI key.
+The app runs on `127.0.0.1`, uses Node.js 18+ with two small parsing dependencies, and stores runtime data locally. A live pull requires the user's own RapidAPI key.
 
 ## Data sources
 
@@ -67,7 +68,15 @@ RAPIDAPI_KEY=your-personal-key
 
 `.env` is ignored by Git. The dashboard can still open without a key, but live pulls will require one.
 
-### 4. Start the app
+### 4. Install dependencies
+
+```powershell
+npm install
+```
+
+The dependencies are used only to extract text from uploaded PDF and DOCX CV files.
+
+### 5. Start the app
 
 On Windows, double-click `start.bat`. It opens `http://localhost:4317`.
 
@@ -88,6 +97,7 @@ MyJobsCenter/
 ├── API_SOURCES.md         # Provider/source documentation
 ├── apis.json              # Machine-readable source metadata
 ├── .env.example           # Safe API-key setup template
+├── package.json            # Minimal PDF/DOCX parsing dependencies
 ├── start.bat              # Windows launcher
 └── data/                  # Local runtime data, ignored by Git
 ```
@@ -97,7 +107,7 @@ MyJobsCenter/
 | Decision | Why |
 |---|---|
 | Local-first | Keeps personal searches, notes, and CV-derived data on the user's machine. |
-| No npm dependencies | Makes the project easy to run and inspect on a fresh Node.js install. |
+| Minimal dependencies | Keeps the runtime small while enabling PDF/DOCX CV extraction. |
 | Explainable matching | Shows the keywords and signals behind a fit estimate. |
 | Provider adapters | Lets each source be normalized into the same job model. |
 | Quota-aware pulls | Avoids wasting limited monthly requests. |

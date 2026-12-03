@@ -1,0 +1,14 @@
+{
+  "name": "job-hub",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local Job Hub",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "mammoth": "^1.11.0",
+    "pdf-parse": "^1.1.1"
+  }
+}

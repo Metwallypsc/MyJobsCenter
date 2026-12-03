@@ -86,6 +86,7 @@ label.f{display:block;margin:10px 0 3px;font-size:12.5px;color:var(--mute)}
 .invalid{border-color:var(--bad)!important;box-shadow:0 0 0 2px color-mix(in srgb,var(--bad) 15%,transparent)}
 .settings-error{background:#fdecea;color:var(--bad);border:1px solid #efb4ae;border-radius:8px;padding:7px 9px;margin-top:8px;display:none}
 .settings-error.on{display:block}
+.cv-list{display:grid;gap:6px;margin-top:9px}.cv-item{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 9px;background:var(--bg)}.cv-item .sub{margin:0}.cv-item strong{display:block;overflow-wrap:anywhere}
 @media (max-width:560px){.grid2,.source-grid{grid-template-columns:1fr}}
 .est{font-size:12px;color:var(--mute);margin-top:4px}
 .toast{position:fixed;bottom:18px;inset-inline-start:18px;background:#17202a;color:#fff;padding:8px 14px;border-radius:8px;z-index:99;opacity:0;transition:.25s;pointer-events:none}
@@ -194,6 +195,13 @@ label.f{display:block;margin:10px 0 3px;font-size:12.5px;color:var(--mute)}
     <label class="f">كلمات تدل على التوظيف في المنشورات (سطر لكل كلمة)</label><textarea id="cfgKw"></textarea>
   </div>
   <div class="settings-section">
+    <h3>📄 السير الذاتية</h3>
+    <div class="sub">ارفع PDF أو DOCX. الملفات تحفظ محليًا ولا يتم إرسالها لأي API. سيتم استخدام أعلى نسبة مطابقة بين السير المتاحة.</div>
+    <input id="cvUpload" type="file" accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" multiple>
+    <div id="cvUploadError" class="field-error"></div>
+    <div id="cvList" class="cv-list"></div>
+  </div>
+  <div class="settings-section">
     <h3>🔐 الحساب</h3>
     <label class="f">RapidAPI key</label><input type="password" id="cfgKey" autocomplete="off"><div class="sub">اتركه كما هو إذا ظهر مقنّعًا، أو اتركه فارغًا إذا كان مضبوطًا في متغير البيئة.</div>
   </div>
@@ -269,33 +277,47 @@ function prep(j) {
   j._m = computeMatch(j);
 }
 function prepAll() { DB.jobs.forEach(prep); }
-function computeMatch(j) {
-  const P = DB.meta && DB.meta.profile; if (!P) return { score: 0, parts: [], flags: [], cv: '', partial: true };
-  const title = ' ' + norm(j.title) + ' ', text = ' ' + norm(j.title + ' ' + (j.description || '')) + ' ';
+function cvProfiles() {
+  const out = []; const legacy = DB.meta && DB.meta.profile;
+  if (legacy) for (const id of Object.keys(legacy.cvs || { legacy: { label: 'السيرة الحالية' } })) out.push({ id, label: legacy.cvs[id].label || id, profile: { ...legacy, headline: legacy.cvs[id].headline || [] } });
+  for (const item of DB.meta && DB.meta.cvProfiles || []) out.push(item);
+  return out.length ? out : [{ id: 'legacy', label: 'السيرة الحالية', profile: legacy || {} }];
+}
+function profileMatchesFamily(profile, id, family) {
+  if (!family) return false;
+  if (id === family) return true;
+  const h = norm((profile.headline || []).join(' '));
+  return family === 'pm' ? /product manager|product owner|product management/.test(h) : /business analyst|business analysis|systems analyst/.test(h);
+}
+function computeMatchForProfile(j, item) {
+  const P = item.profile || {}, title = ' ' + norm(j.title) + ' ', text = ' ' + norm(j.title + ' ' + (j.description || '')) + ' ';
   const partial = (j.description || '').length < 200;
   const fam = /(product (manager|owner|lead|management|director)|head of product|(vp|vice president)( of)? product|chief product officer|\bcpo\b|\bpo\b|\bpm\b)/i.test(j.title) ? 'pm' : /(business (systems )?analy|\bba\b|functional analyst|systems analyst|requirements|analist)/i.test(j.title) ? 'ba' : '';
   const parts = []; let score = 0;
-  let tp = 0; if (fam) tp = (F.cv === 'all' || F.cv === fam) ? 35 : 25; else if (titleRelevant(j)) tp = 30;
+  let tp = 0; if (fam) tp = profileMatchesFamily(P, item.id, fam) ? 35 : 25; else if (titleRelevant(j)) tp = 30;
   score += tp; parts.push(['المسمى', tp, 35]);
-  const words = title.trim().split(' ');
-  const sen = words.some((w) => P.seniorWords.includes(w)) ? 10 : 0, jun = P.juniorWords.some((w) => title.includes(' ' + w + ' ')) ? -25 : 0;
+  const words = title.trim().split(' '); const seniors = (P.seniorWords || []).map(norm); const juniors = (P.juniorWords || []).map(norm);
+  const sen = words.some((w) => seniors.includes(w)) ? 10 : 0, jun = juniors.some((w) => title.includes(' ' + w + ' ')) ? -25 : 0;
   score += sen + jun; parts.push(['الأقدمية في المسمى', sen + jun, 10]);
   const ex = { '5-10': 10, '10+': 10, '2-5': 0, '0-2': -15 }[j.experience] || 0; score += ex; parts.push(['سنوات الخبرة المطلوبة', ex, 10]);
+  const hits = [];
   if (!partial) {
-    const g = P.skills, hit = (arr) => arr.filter((k) => hasWord(text, k));
-    const core = new Set([...hit(g.product), ...hit(g.analysis), ...hit(g.leadership), ...hit(g.tools)]);
+    const g = P.skills || {}, hit = (arr) => (arr || []).filter((k) => hasWord(text, k));
+    const core = new Set([...hit(g.product), ...hit(g.analysis), ...hit(g.leadership), ...hit(g.tools)]); hits.push(...core, ...hit(g.domains));
     const sk = Math.round(Math.min(1, core.size / 10) * 35), dom = Math.min(10, hit(g.domains).length * 4);
     score += sk + dom; parts.push(['مهارات السيرة في النص (' + core.size + ')', sk, 35], ['المجال (GRC/Gov/ERP…)', dom, 10]);
-    j._hits = [...core, ...hit(g.domains)];
   } else score = Math.min(score, 60);
   score = Math.max(0, Math.min(100, Math.round(score)));
   const flags = [], full = (j.title + ' ' + (j.description || '')).toLowerCase();
   if (/\bcbap\b/.test(full)) flags.push('يذكر CBAP'); if (/\bpmp\b/.test(full)) flags.push('يذكر PMP'); if (/\b(cspo|csm|psm|pspo|safe agilist)\b/.test(full)) flags.push('يذكر شهادة Scrum/SAFe');
   const L = langOf(j.description || ''); if (L === 'nl') flags.push('نص هولندي'); if (L === 'de') flags.push('نص ألماني');
-  const y = [...full.matchAll(/(\d{1,2})\s*\+?\s*(?:-\s*\d{1,2}\s*)?(?:years|yrs|سنوات|سنة)/g)].map((m) => +m[1]).filter((n) => n >= 2 && n <= 25);
-  j._years = y.length ? Math.max(...y) : 0;
-  j._foreign = L === 'nl' || L === 'de';
-  return { score, parts, flags, partial, cv: fam, lang: L };
+  return { score, parts, flags, partial, cv: item.id, cvLabel: item.label, lang: L, hits };
+}
+function computeMatch(j) {
+  const profiles = cvProfiles().filter((x) => F.cv === 'all' || x.id === F.cv);
+  if (!profiles.length) return { score: 0, parts: [], flags: [], cv: '', cvLabel: '', partial: true };
+  const matches = profiles.map((x) => computeMatchForProfile(j, x)).sort((a, b) => b.score - a.score);
+  const best = matches[0]; j._hits = best.hits || []; j._foreign = best.lang === 'nl' || best.lang === 'de'; return best;
 }
 
 /* ---------- derived job info ---------- */
@@ -419,7 +441,7 @@ function renderFilters() {
   el.append(facet('نوع التوظيف', 'etype', F.etype, (v) => EMPLOYMENT_AR[v] || 'غير محدد', (j) => employmentTypeKey(j.employmentType)));
   el.append(h('div', { class: 'fg' }, h('h4', {}, 'ملاءمة السيرة الذاتية'),
     h('select', { onchange: (e) => { F.cv = e.target.value; prepAll(); renderAll(); }, style: 'width:100%;padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--card);margin-bottom:6px' },
-      [['all', 'السيرتان معاً'], ['pm', 'سيرة Product Manager'], ['ba', 'سيرة Senior BA']].map(([v, l]) => h('option', { value: v, selected: F.cv === v }, l))),
+      [['all', 'أعلى نتيجة من كل السير'], ...cvProfiles().map((x) => [x.id, x.label])].map(([v, l]) => h('option', { value: v, selected: F.cv === v }, l))),
     h('div', { class: 'sub', style: 'display:flex;justify-content:space-between' }, h('span', {}, 'الحد الأدنى للملاءمة'), h('b', { id: 'mmVal' }, F.minMatch + '%')),
     h('input', { type: 'range', min: 0, max: 100, step: 5, value: F.minMatch, style: 'width:100%', oninput: (e) => { F.minMatch = +e.target.value; $('#mmVal').textContent = F.minMatch + '%'; renderList(); }, onchange: renderAll }),
     opt('إخفاء الإعلانات الهولندية/الألمانية', F.hideForeign, (c) => { F.hideForeign = c; renderAll(); })));
@@ -489,9 +511,9 @@ function renderDetail() {
   box.append(h('h2', { dir: 'auto' }, j.title), h('div', { class: 'meta', dir: 'auto' }, j.company));
   box.append(h('dl', { class: 'kv' }, kv.map(([k, v]) => [h('dt', {}, k), h('dd', { dir: 'auto' }, v)])));
   const M = j._m;
-  box.append(h('div', { class: 'sec' }, h('h5', {}, 'ملاءمة السيرة الذاتية (تقدير آلي من كلمات السيرتين)'),
+  box.append(h('div', { class: 'sec' }, h('h5', {}, 'ملاءمة السيرة الذاتية (تقدير آلي من السير المتاحة)'),
     h('div', { class: 'row' }, h('span', { class: 'chip ' + (M.score >= 70 ? 'm-hi' : M.score >= 45 ? 'm-mid' : 'm-lo'), style: 'font-size:14px;padding:3px 10px' }, (M.partial ? '~' : '') + M.score + '%'),
-      M.cv ? h('span', { class: 'chip' }, 'الأنسب: ' + (DB.meta.profile ? DB.meta.profile.cvs[M.cv].label : M.cv)) : null, M.flags.map((f) => h('span', { class: 'chip flag' }, f))),
+      M.cvLabel ? h('span', { class: 'chip' }, 'الأنسب: ' + M.cvLabel) : null, M.flags.map((f) => h('span', { class: 'chip flag' }, f))),
     h('div', { class: 'sub', style: 'margin-top:6px' }, M.parts.map(([l, v, mx]) => `${l}: ${v}/${mx}`).join(' · ') + (M.partial ? ' — النص مش متاح، فالتقدير من العنوان فقط.' : '')),
     (j._hits || []).length ? h('div', { class: 'chips' }, j._hits.slice(0, 14).map((k) => h('span', { class: 'chip' }, k))) : null));
 
@@ -536,7 +558,7 @@ function initControls() {
   document.querySelectorAll('[data-close]').forEach((b) => b.onclick = () => b.closest('.modal').classList.remove('open'));
   document.querySelectorAll('.modal').forEach((m) => m.addEventListener('mousedown', (e) => { if (e.target === m && m.id !== 'pullModal') m.classList.remove('open'); }));
   $('#btnPull').onclick = openPull; $('#btnSettings').onclick = openSettings;
-  $('#cfgSave').onclick = saveSettings; $('#pullGo').onclick = startPull;
+  $('#cfgSave').onclick = saveSettings; $('#pullGo').onclick = startPull; $('#cvUpload').onchange = (e) => uploadCvs([...e.target.files]);
 }
 
 /* ---------- pull ---------- */
@@ -591,6 +613,33 @@ const SETTING_LIMITS = {
   cfgLiSearchMax: [1, 20, 'نتائج LinkedIn Search'],
 };
 const readLines = (id) => $('#' + id).value.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+function renderCvs(items) {
+  const box = $('#cvList'); if (!box) return; box.replaceChildren();
+  if (!items.length) { box.append(h('div', { class: 'sub' }, 'لا توجد سير مرفوعة — سيستمر استخدام السير الحالية.')); return; }
+  for (const cv of items) {
+    const date = cv.uploadedAt ? new Date(cv.uploadedAt).toLocaleDateString('ar-EG') : '';
+    const row = h('div', { class: 'cv-item' }, h('div', {}, h('strong', {}, cv.label || cv.filename), h('div', { class: 'sub' }, `${cv.extension || ''} · ${date} · ${cv.textLength || 0} حرف`)), h('button', { class: 'btn sm', onclick: () => deleteCv(cv.id) }, 'حذف'));
+    box.append(row);
+  }
+}
+async function loadCvs() { try { renderCvs(await api('/api/cvs')); } catch (e) { if ($('#cvUploadError')) $('#cvUploadError').textContent = 'تعذر تحميل قائمة السير: ' + e.message; } }
+async function uploadCvs(files) {
+  if (!files.length) return;
+  const error = $('#cvUploadError'); error.textContent = 'جاري استخراج النص…';
+  const form = new FormData(); for (const file of files) form.append('files', file, file.name);
+  try {
+    const r = await fetch('/api/cvs', { method: 'POST', body: form }); const data = await r.json();
+    if (!r.ok) throw new Error(data.error || r.status);
+    const failed = (data.results || []).filter((x) => !x.ok); error.textContent = failed.length ? failed.map((x) => `${x.filename}: ${x.error}`).join(' | ') : 'تم رفع السير واستخراج النص بنجاح.';
+    renderCvs(data.cvs || []); $('#cvUpload').value = '';
+    DB = await api('/api/jobs'); prepAll(); renderAll();
+  } catch (e) { error.textContent = 'فشل رفع السيرة: ' + e.message; }
+}
+async function deleteCv(id) {
+  if (!confirm('حذف هذه السيرة من التخزين المحلي؟')) return;
+  try { const data = await fetch('/api/cvs/' + encodeURIComponent(id), { method: 'DELETE' }).then(async (r) => { const x = await r.json(); if (!r.ok) throw new Error(x.error || r.status); return x; }); if (F.cv === id) F.cv = 'all'; renderCvs(data.cvs || []); DB = await api('/api/jobs'); prepAll(); renderAll(); toast('تم حذف السيرة'); }
+  catch (e) { $('#cvUploadError').textContent = 'فشل حذف السيرة: ' + e.message; }
+}
 function clearSettingErrors() {
   document.querySelectorAll('#setModal .invalid').forEach((e) => e.classList.remove('invalid'));
   document.querySelectorAll('#setModal .field-error').forEach((e) => { e.textContent = ''; });
@@ -631,6 +680,7 @@ async function openSettings() {
   document.querySelectorAll('.cfg-source').forEach((e) => { e.checked = !!CFG.sources[e.dataset.source]; });
   $('#cfgGdDet').value = CFG.limits.glassdoorDetailsPerPull; $('#cfgJsPages').value = CFG.limits.jsearchPages; $('#cfgBaytReq').value = CFG.limits.baytRequestsPerPull; $('#cfgTjLimit').value = CFG.limits.theJobsApiLimit; $('#cfgBlPages').value = CFG.limits.bestLinkedinPages; $('#cfgNgPages').value = CFG.limits.naukrigulfPages;
   $('#cfgBaytKw').value = (CFG.search.baytKeywords || []).join('\n'); $('#cfgWkCompanies').value = (CFG.workableCompanies || []).join('\n'); $('#cfgLiSearch').value = (CFG.linkedinSearchQueries || []).join('\n'); $('#cfgLiSearchPages').value = CFG.limits.linkedinSearchPages; $('#cfgLiSearchMax').value = CFG.limits.linkedinSearchMaxResults; $('#cfgLiSearchDate').value = CFG.limits.linkedinSearchDateRestrict || ''; $('#cfgWatch').value = CFG.postsWatchlist.join('\n'); $('#cfgKw').value = CFG.postsKeywords.join('\n');
+  $('#cvUploadError').textContent = ''; await loadCvs();
 }
 async function saveSettings() {
   const parsed = validateSettings(); if (!parsed) return;

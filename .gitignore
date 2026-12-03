@@ -1,5 +1,6 @@
 # Local secrets
 .env
+node_modules/
 
 # Personal/runtime data
 data/jobs.json
@@ -9,6 +10,7 @@ data/quota.json
 data/cache.json
 data/pulls.log
 data/profile.json
+data/cvs/
 cvs/
 
 # Local backups and OS files
